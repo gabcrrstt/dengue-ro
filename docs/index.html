@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dengue em Rondônia · casos por semana nos 52 municípios</title>
+<meta name="description" content="Casos semanais de dengue e chikungunya nos 52 municípios de Rondônia, incidência por 100 mil, nível de alerta do InfoDengue, tendência, mapa e previsão de 4 semanas com erro medido.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dengue em Rondônia · casos por semana">
+<meta property="og:description" content="52 municípios, nível de alerta, tendência, mapa e previsão de curto prazo avaliada contra métodos simples. Dados do InfoDengue.">
+<meta property="og:image" content="https://gabcrrstt.github.io/dengue-ro/cover.png">
+<meta property="og:url" content="https://gabcrrstt.github.io/dengue-ro/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dengue em Rondônia · casos por semana">
+<meta name="twitter:description" content="52 municípios, alerta, tendência, mapa e previsão de 4 semanas.">
+<meta name="twitter:image" content="https://gabcrrstt.github.io/dengue-ro/cover.png">
+<meta name="theme-color" content="#070b16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="eyebrow">InfoDengue · Fiocruz/FGV · Rondônia</p>
+  <h1>Dengue em Rondônia</h1>
+  <p class="lead">Casos por semana, incidência e nível de alerta nos 52 municípios, com previsão para as próximas 4 semanas.</p>
+  <p class="stamp" id="stamp">carregando…</p>
+</header>
+
+<main>
+  <aside class="note" role="note">
+    <strong>Informação, não orientação médica.</strong>
+    Este painel é um projeto de portfólio sobre dados públicos. Não serve para diagnóstico nem para decidir tratamento.
+    Febre alta com dor no corpo, dor atrás dos olhos ou manchas na pele: procure uma unidade de saúde.
+    Sinais de alarme (dor abdominal forte, vômitos persistentes, sangramento, tontura) pedem atendimento imediato.
+    Fontes oficiais:
+    <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dengue">Ministério da Saúde · dengue</a>,
+    <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/c/chikungunya">chikungunya</a>,
+    <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/aedes-aegypti/monitoramento-das-arboviroses">painel de arboviroses</a> e
+    <a href="https://www.rondonia.ro.gov.br/agevisa/">Agevisa-RO</a>.
+  </aside>
+
+  <div class="tabs" role="tablist" aria-label="Doença" id="disease">
+    <button role="tab" data-d="dengue" aria-selected="true">Dengue</button>
+    <button role="tab" data-d="chikungunya" aria-selected="false">Chikungunya</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section>
+    <h2>Mapa por nível de alerta</h2>
+    <div class="legend" id="legend"></div>
+    <div class="mapwrap"><svg id="map" role="img" aria-label="Mapa de Rondônia colorido pelo nível de alerta de cada município"></svg>
+      <div id="tip" class="tip" hidden></div></div>
+    <p class="hint">Toque ou passe o mouse num município. O nível (verde a vermelho) é calculado pelo InfoDengue.</p>
+  </section>
+
+  <section>
+    <h2>Municípios</h2>
+    <div class="controls">
+      <label>Buscar <input id="q" type="search" placeholder="Porto Velho…" autocomplete="off"></label>
+      <label>Ordenar por
+        <select id="sort">
+          <option value="inc">Incidência (maior primeiro)</option>
+          <option value="cases">Casos na semana</option>
+          <option value="level">Nível de alerta</option>
+          <option value="name">Nome</option>
+        </select>
+      </label>
+    </div>
+    <ul class="cities" id="cities"></ul>
+  </section>
+
+  <section id="detail" hidden>
+    <h2 id="dname"></h2>
+    <div class="chart" id="chart"></div>
+    <div class="tablewrap" id="dtable"></div>
+  </section>
+
+  <section id="model">
+    <h2>Previsão: quão boa é?</h2>
+    <p class="lead2" id="modeltext"></p>
+    <div class="tablewrap"><table id="mtable"></table></div>
+    <details id="seasons"><summary>Erro por temporada de teste</summary><div class="tablewrap"><table id="stable"></table></div></details>
+  </section>
+
+  <section class="about">
+    <h2>Como ler</h2>
+    <ul>
+      <li><b>Casos</b>: estimativa do InfoDengue (<code>casos_est</code>), que corrige o atraso de notificação. A semana mais recente ainda é incompleta: o valor é uma estimativa e costuma mudar nas semanas seguintes.</li>
+      <li><b>Incidência</b>: casos da semana por 100 mil habitantes (população usada pelo InfoDengue).</li>
+      <li><b>Nível</b>: verde, amarelo, laranja ou vermelho, conforme o InfoDengue (temperatura, casos e transmissão).</li>
+      <li><b>Tendência</b>: média das últimas 3 semanas contra as 3 anteriores. "Subindo" ou "caindo" exige mudança de pelo menos 25% e de 3 casos por semana.</li>
+      <li><b>Previsão</b>: gradient boosting sobre defasagens da incidência, clima já observado e época do ano. A faixa cobre de 10% a 90% dos erros que o modelo teve fora da amostra.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Fontes:
+    <a href="https://info.dengue.mat.br/">InfoDengue</a> (Fiocruz e FGV, API <code>alertcity</code>; a documentação da API não declara licença dos dados, por isso são citados com atribuição),
+    <a href="https://servicodados.ibge.gov.br/api/docs/">IBGE</a> (municípios e malha, dados abertos).
+  </p>
+  <p>Código (MIT): <a href="https://github.com/gabcrrstt/dengue-ro">github.com/gabcrrstt/dengue-ro</a> · por <a href="https://gabcrrstt.github.io/">Gabrielly Cristine</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

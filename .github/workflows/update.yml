@@ -32,7 +32,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e .
-      - run: python -m dengue_ro.build --max-age-hours 1
+      - run: python -m dengue_ro.build --max-age-hours 0
       - name: Commit dos dados
         run: |
           git config user.name "github-actions[bot]"
